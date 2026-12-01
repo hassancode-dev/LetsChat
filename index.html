@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d14">
+  <title>LetsChat — Talk without limits</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="rail">
+      <div class="brand-mark">L<span>✦</span></div>
+      <button class="rail-btn active" title="Chats">▤</button>
+      <button class="rail-btn" title="Contacts" id="contactsBtn">♙</button>
+      <button class="rail-btn" title="Calls" id="callsBtn">◖</button>
+      <div class="rail-bottom"><button class="avatar tiny" title="Your profile">H</button></div>
+    </aside>
+
+    <aside class="sidebar">
+      <header class="sidebar-head">
+        <div><div class="eyebrow">YOUR SPACE</div><h1>Messages<span class="live-dot"></span></h1></div>
+        <button class="icon-btn" id="newChatBtn" title="New chat">＋</button>
+      </header>
+      <label class="search"><span>⌕</span><input id="searchInput" placeholder="Search conversations" autocomplete="off"></label>
+      <div class="filter-row"><button class="filter active" data-filter="all">All <b>4</b></button><button class="filter" data-filter="unread">Unread</button><button class="filter" data-filter="groups">Groups</button></div>
+      <div class="section-label">RECENT CONVERSATIONS</div>
+      <div id="chatList" class="chat-list"></div>
+      <div class="sidebar-footer"><span class="status-pip"></span> All systems ready <span class="demo-tag">DEMO</span></div>
+    </aside>
+
+    <main class="conversation">
+      <header class="chat-header">
+        <div class="person">
+          <div class="avatar" id="headerAvatar">A</div>
+          <div><strong id="headerName">Ayesha Khan</strong><div class="presence" id="headerPresence"><i></i> Online</div></div>
+        </div>
+        <div class="header-actions"><button class="icon-btn" title="Search in chat" id="chatSearchBtn">⌕</button><button class="icon-btn" title="Voice call" id="voiceBtn">◖</button><button class="icon-btn" title="Video call" id="videoBtn">▣</button><button class="icon-btn" title="More options" id="moreBtn">···</button></div>
+      </header>
+      <div class="encryption-note">✦ &nbsp; Your conversations belong to you. This preview stores demo messages in this browser.</div>
+      <section class="messages" id="messages">
+        <div class="day-divider"><span>TODAY</span></div>
+      </section>
+      <div class="typing" id="typing"></div>
+      <form class="composer" id="messageForm">
+        <button type="button" class="icon-btn attach" id="attachBtn" title="Attach a file">＋</button>
+        <input type="file" id="fileInput" hidden>
+        <input id="messageInput" placeholder="Write a message..." autocomplete="off">
+        <button type="button" class="icon-btn emoji" id="emojiBtn" title="Add a smile">☺</button>
+        <button class="send-btn" type="submit" aria-label="Send message">➤</button>
+      </form>
+      <div class="composer-hint">Enter to send <span>•</span> LetsChat preview</div>
+    </main>
+
+    <aside class="details">
+      <div class="detail-top"><span class="eyebrow">THE EXPERIENCE</span><span class="live-pill"><i></i> LIVE SCENE</span></div>
+      <div class="scene-wrap">
+        <iframe title="LetsChat 3D scene" src="https://my.spline.design/nova3dmessengerexperience-OQOnmXSflBpL6FdxOH234D0y/" loading="lazy" allow="autoplay; fullscreen"></iframe>
+        <div class="scene-caption"><span>01 / DIGITAL CONNECTION</span><b>Signals in motion.</b></div>
+      </div>
+      <div class="profile-card">
+        <div class="profile-cover"></div><div class="profile-content">
+          <div class="avatar profile-avatar" id="detailAvatar">A</div>
+          <h2 id="detailName">Ayesha Khan</h2><p id="detailStatus">Online · available</p>
+          <div class="profile-actions"><button id="profileMessageBtn">Message</button><button id="profileCallBtn">Call</button></div>
+        </div>
+      </div>
+      <div class="detail-section"><div class="section-label">ABOUT THIS CHAT</div><p>Good conversations make distance disappear.</p><div class="detail-stat"><span>Shared media</span><b>—</b></div><div class="detail-stat"><span>Starred messages</span><b>—</b></div></div>
+      <div class="privacy-note">✧ <span><b>Private by design</b><br>Backend security and encrypted transport must be configured before real users join.</span></div>
+    </aside>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
