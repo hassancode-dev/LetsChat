@@ -1,4 +1,12 @@
 const $ = (id) => document.getElementById(id);
+
+// Supabase browser client. The publishable key is public by design; RLS protects data.
+const supabaseClient = window.supabase?.createClient(
+  window.LETSCHAT_SUPABASE?.url,
+  window.LETSCHAT_SUPABASE?.publishableKey
+);
+window.letsChatSupabase = supabaseClient || null;
+
 const palette = ["linear-gradient(140deg,#4ad5ca,#6377d8)","linear-gradient(140deg,#f1b47d,#e56f8b)","linear-gradient(140deg,#8f83ed,#4bbed0)","linear-gradient(140deg,#e9c56c,#8bbf83)"];
 let chats = [
  {id:1,name:"Ayesha Khan",initial:"A",color:palette[0],time:"Now",preview:"That sounds like a great idea ✨",online:true,group:false,unread:0,messages:[["them","Hey! Have you seen the new design?","10:42"],["mine","Just opened it. The 3D details look amazing.","10:43"],["them","That sounds like a great idea ✨","10:44"]]},
