@@ -49,3 +49,80 @@ $("emojiBtn").onclick=()=>{$("messageInput").value+=" 😊";$("messageInput").fo
 $("profileMessageBtn").onclick=()=>$("messageInput").focus();
 document.querySelector(".avatar.tiny").onclick=()=>toast("Profile and account settings are not enabled in demo mode.");
 renderAll();
+
+// --- Supabase authentication gate ---
+let authMode = "email";
+let authAction = "signin";
+let phoneOtpPending = false;
+const authGate = document.getElementById("authGate");
+const appShell = document.querySelector(".app-shell");
+const authMessage = document.getElementById("authMessage");
+function authNotice(message, isError=false){authMessage.textContent=message;authMessage.className="auth-message"+(isError?" error":"");}
+function setAuthMode(mode){
+ authMode=mode;phoneOtpPending=false;
+ document.querySelectorAll("[data-auth-mode]").forEach(b=>b.classList.toggle("active",b.dataset.authMode===mode));
+ document.getElementById("authEmailLabel").hidden=mode!=="email";
+ document.getElementById("authPhoneLabel").hidden=mode!=="phone";
+ document.getElementById("authPasswordLabel").hidden=mode!=="email";
+ document.getElementById("authOtpLabel").hidden=!(mode==="phone"&&phoneOtpPending);
+ document.getElementById("authSubmit").textContent=mode==="phone"?(phoneOtpPending?"Verify code":"Send SMS code"):(authAction==="signup"?"Create account":"Sign in");
+ authNotice("");
+}
+function showSignedIn(user){
+ authGate.hidden=true;appShell.hidden=false;
+ const name=user?.user_metadata?.name||user?.user_metadata?.full_name||user?.email||user?.phone||"Your account";
+ const avatar=document.querySelector(".avatar.tiny");if(avatar)avatar.textContent=name[0].toUpperCase();
+ const foot=document.querySelector(".sidebar-footer");if(foot)foot.innerHTML='<span class="status-pip"></span> Signed in <button id="signOutBtn" class="auth-signout">Sign out</button>';
+ document.getElementById("signOutBtn")?.addEventListener("click",async()=>{await supabaseClient.auth.signOut();});
+}
+document.querySelectorAll("[data-auth-mode]").forEach(b=>b.addEventListener("click",()=>setAuthMode(b.dataset.authMode)));
+document.getElementById("authToggle").addEventListener("click",()=>{
+ authAction=authAction==="signin"?"signup":"signin";
+ document.getElementById("authTitle").textContent=authAction==="signup"?"Create your LetsChat account":"Welcome to LetsChat";
+ document.getElementById("authToggle").textContent=authAction==="signup"?"Already have an account? Sign in":"Create a new account";
+ document.getElementById("authSubmit").textContent=authAction==="signup"?"Create account":"Sign in";
+ authNotice("");
+});
+document.getElementById("authForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ if(!supabaseClient){authNotice("Supabase client could not load. Check your internet connection and configuration.",true);return;}
+ const submit=document.getElementById("authSubmit");submit.disabled=true;
+ try{
+  if(authMode==="email"){
+   const email=document.getElementById("authEmail").value.trim(),password=document.getElementById("authPassword").value;
+   if(!email||password.length<8)throw new Error("Enter a valid email and a password of at least 8 characters.");
+   if(authAction==="signup"){
+    const {data,error}=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:location.origin}});
+    if(error)throw error;
+    if(data.session)showSignedIn(data.user);else authNotice("Account created. Check your email for the confirmation link, then return here to sign in.");
+   }else{
+    const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+    if(error)throw error;showSignedIn(data.user);
+   }
+  }else{
+   const phone=document.getElementById("authPhone").value.trim();
+   if(!phone.startsWith("+")||phone.length<8)throw new Error("Enter your phone number with country code, e.g. +923001234567.");
+   if(!phoneOtpPending){
+    const {error}=await supabaseClient.auth.signInWithOtp({phone});if(error)throw error;
+    phoneOtpPending=true;document.getElementById("authOtpLabel").hidden=false;submit.textContent="Verify code";authNotice("SMS code requested. Enter the code sent to your phone.");
+   }else{
+    const token=document.getElementById("authOtp").value.trim();
+    const {data,error}=await supabaseClient.auth.verifyOtp({phone,token,type:"sms"});if(error)throw error;
+    showSignedIn(data.user);
+   }
+  }
+ }catch(error){authNotice(error.message||"Authentication failed.",true);}
+ finally{submit.disabled=false;}
+});
+document.getElementById("googleAuth").addEventListener("click",async()=>{
+ if(!supabaseClient){authNotice("Supabase client is unavailable.",true);return;}
+ const {error}=await supabaseClient.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin}});
+ if(error)authNotice(error.message,true);
+});
+(async()=>{
+ if(!supabaseClient){authNotice("Unable to connect to Supabase. Check your connection.",true);return;}
+ const {data:{session}}=await supabaseClient.auth.getSession();
+ if(session)showSignedIn(session.user);
+ supabaseClient.auth.onAuthStateChange((_event,session)=>{if(session)showSignedIn(session.user);else{authGate.hidden=false;appShell.hidden=true;}});
+ setAuthMode("email");
+})();
