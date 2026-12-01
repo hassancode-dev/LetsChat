@@ -38,9 +38,7 @@
         <div class="header-actions"><button class="icon-btn" title="Search in chat" id="chatSearchBtn">⌕</button><button class="icon-btn" title="Voice call" id="voiceBtn">◖</button><button class="icon-btn" title="Video call" id="videoBtn">▣</button><button class="icon-btn" title="More options" id="moreBtn">···</button></div>
       </header>
       <div class="encryption-note">✦ &nbsp; Your conversations belong to you. This preview stores demo messages in this browser.</div>
-      <section class="messages" id="messages">
-        <div class="day-divider"><span>TODAY</span></div>
-      </section>
+      <section class="messages" id="messages"><div class="day-divider"><span>TODAY</span></div></section>
       <div class="typing" id="typing"></div>
       <form class="composer" id="messageForm">
         <button type="button" class="icon-btn attach" id="attachBtn" title="Attach a file">＋</button>
@@ -70,6 +68,8 @@
     </aside>
   </div>
   <div class="toast" id="toast" role="status"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
