@@ -8,7 +8,28 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="app-shell">
+  <section id="authGate" class="auth-gate">
+    <div class="auth-card">
+      <div class="auth-brand">L<span>✦</span></div>
+      <p class="eyebrow">A NEW WAY TO CONNECT</p>
+      <h1 id="authTitle">Welcome to LetsChat</h1>
+      <p class="auth-subtitle">Sign in or create your account to continue.</p>
+      <div class="auth-tabs"><button type="button" class="active" data-auth-mode="email">Email</button><button type="button" data-auth-mode="phone">Phone</button></div>
+      <form id="authForm">
+        <label id="authEmailLabel">Email address<input id="authEmail" type="email" placeholder="you@example.com" autocomplete="email"></label>
+        <label id="authPhoneLabel" hidden>Phone number<input id="authPhone" type="tel" placeholder="+923001234567" autocomplete="tel"></label>
+        <label id="authPasswordLabel">Password<input id="authPassword" type="password" placeholder="At least 8 characters" autocomplete="current-password"></label>
+        <label id="authOtpLabel" hidden>Verification code<input id="authOtp" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter the 6-digit code"></label>
+        <button id="authSubmit" class="auth-submit" type="submit">Sign in</button>
+      </form>
+      <button id="authToggle" class="auth-link" type="button">Create a new account</button>
+      <div class="auth-divider"><span>OR</span></div>
+      <button id="googleAuth" class="google-auth" type="button">Continue with Google</button>
+      <p id="authMessage" class="auth-message" role="status"></p>
+      <p class="auth-footnote">Email confirmation and SMS delivery depend on your Supabase provider settings.</p>
+    </div>
+  </section>
+  <div class="app-shell" hidden>
     <aside class="rail">
       <div class="brand-mark">L<span>✦</span></div>
       <button class="rail-btn active" title="Chats">▤</button>
