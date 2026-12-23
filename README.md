@@ -1,40 +1,37 @@
-# LetsChat
+# LetsChat — NOVA Messenger
 
-A responsive, dark-themed messaging UI starter with a Spline 3D scene. It uses plain HTML, CSS and JavaScript — no Node.js, build step or package installation required.
+A responsive dark-themed messaging app built with plain HTML, CSS and JavaScript, Supabase, and the existing Spline 3D scene. No Node.js, bundler or package installation is required.
 
-## Run it
-1. Extract `LetsChat.zip`.
-2. Open the `LetsChat` folder.
-3. Open `index.html` in a modern browser.
+## Current capabilities
 
-For the best experience, use a local static web server or deploy the folder to Netlify/Vercel/GitHub Pages. No build command is needed; the publish/output directory is the project root.
+- Responsive desktop and mobile messenger interface
+- Username/password account flow backed by Supabase Auth
+- Public profile IDs and unique usernames
+- Supabase-backed conversation membership and message storage
+- Realtime message refresh using Supabase Realtime
+- Private conversation and message access enforced by Row Level Security
+- New direct conversation creation by username
+- Existing NOVA Spline 3D scene
 
-## Included
-- Responsive desktop and mobile chat layout
-- Search, All / Unread / Groups filters
-- Demo conversations and message composer
-- Demo chats and messages saved in this browser with localStorage
-- File selection UI (not uploaded)
-- Embedded NOVA Spline 3D scene
+## Run and deploy
 
-## Important: current limitations
-This ZIP is a **front-end demo/starter**, not a production messaging service. Messages are stored only in the current browser. There is no real account creation, server-side database, cross-device sync, real-time messaging, group membership, media upload, voice/video calling, or end-to-end encryption yet. The call and account buttons show a notice rather than pretending those systems are connected.
+Open `index.html` through a local static server or deploy the repository to Vercel. No build command is required; use the repository root as the output directory.
 
-## What is required for a real messenger
-Connect a backend such as Supabase and configure:
-- Authentication and user profiles
-- Conversations, members and message tables
-- Row Level Security policies
-- Realtime message subscriptions and presence
-- Private file storage and upload rules
-- Server-side authorization and abuse controls
+## Required Supabase setup
 
-Do not put service-role keys or private secrets in browser JavaScript. A production deployment should use HTTPS and carefully tested database security policies.
+Follow [SUPABASE_SETUP.md](SUPABASE_SETUP.md) before testing accounts. In particular, run `supabase/schema.sql` in the SQL Editor and disable email confirmations for the username-alias authentication flow.
 
-## Deploy
-Upload the extracted files to a new GitHub repository, then import that repository into Vercel or Netlify. Set the project to a static site with no build command and `.` as the output/publish directory.
+The public browser configuration is in `config.js`. A Supabase publishable key is expected to be public; database security must come from tested RLS policies. Never put a service-role or secret key in the frontend or repository.
+
+## Username authentication note
+
+Supabase Auth expects an email-shaped identity for password sign-in. This app maps each username to a non-deliverable alias at `accounts.letschat.app`, so users can type usernames. This requires email confirmations to be disabled. Standard email password recovery will not work with this alias; add a verified recovery flow before a public launch.
+
+## Not yet implemented
+
+This is a working backend-connected foundation, not a finished WhatsApp replacement. Group creation UI, file uploads, voice/video calls, presence/typing, message editing/deletion UI, blocking/reporting, password recovery, admin dashboard, audited moderation, and end-to-end encryption are not implemented. The app does not claim end-to-end encryption. Complete security testing with multiple accounts before inviting real users.
 
 ## 3D scene
-The scene is embedded from Spline:
+
+The existing NOVA Spline scene is embedded from:
 https://my.spline.design/nova3dmessengerexperience-OQOnmXSflBpL6FdxOH234D0y/
-The embedded scene requires an internet connection and may be subject to Spline's availability and publishing settings.
