@@ -151,18 +151,24 @@ async function loadChats() {
     const conversation = membership.conversations;
     if (!conversation) continue;
     const [{ data: members, error: membersError }, { data: messages, error: messagesError }] = await Promise.all([
-      supabaseClient.from("conversation_members").select("user_id,profiles(username,display_name,public_id)").eq("conversation_id", conversation.id),
+      supabaseClient.from("conversation_members").select("user_id").eq("conversation_id", conversation.id),
       supabaseClient.from("messages").select("id,conversation_id,sender_id,body,message_type,created_at,deleted_at").eq("conversation_id", conversation.id).order("created_at", { ascending: true }).limit(300)
     ]);
     if (membersError) throw membersError;
     if (messagesError) throw messagesError;
-    const other = (members || []).filter(member => member.user_id !== currentUser.id);
+    const memberIds = (members || []).map(member => member.user_id);
+    const otherIds = memberIds.filter(id => id !== currentUser.id);
+    const { data: otherProfiles, error: profilesError } = otherIds.length
+      ? await supabaseClient.from("profiles").select("id,username,display_name,public_id").in("id", otherIds)
+      : { data: [], error: null };
+    if (profilesError) throw profilesError;
+    const other = otherProfiles || [];
     const title = conversation.is_group
       ? (conversation.title || "Group conversation")
-      : (other[0]?.profiles?.display_name || other[0]?.profiles?.username || "New conversation");
+      : (other[0]?.display_name || other[0]?.username || "New conversation");
     const ordered = messages || [];
     const last = ordered[ordered.length - 1] || null;
-    next.push({ id: conversation.id, title, is_group: conversation.is_group, messages: ordered, lastMessage: last, preview: last?.body || "Start a conversation" });
+    next.push({ id: conversation.id, title, is_group: conversation.is_group, memberIds, created_at: conversation.created_at, messages: ordered, lastMessage: last, preview: last?.body || "Start a conversation" });
   }
   next.sort((a, b) => new Date(b.lastMessage?.created_at || b.created_at || 0) - new Date(a.lastMessage?.created_at || a.created_at || 0));
   chats = next;
