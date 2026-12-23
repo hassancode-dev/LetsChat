@@ -4,91 +4,94 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080d14">
-  <title>LetsChat — Talk without limits</title>
+  <meta name="description" content="LetsChat by NOVA — a private, real-time space for conversations.">
+  <title>LetsChat — NOVA Messenger</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <section id="authGate" class="auth-gate">
     <div class="auth-card">
-      <div class="auth-brand">L<span>✦</span></div>
-      <p class="eyebrow">A NEW WAY TO CONNECT</p>
-      <h1 id="authTitle">Welcome to LetsChat</h1>
-      <p class="auth-subtitle">Sign in or create your account to continue.</p>
-      <div class="auth-tabs"><button type="button" class="active" data-auth-mode="email">Email</button><button type="button" data-auth-mode="phone">Phone</button></div>
+      <div class="auth-brand">N<span>✦</span></div>
+      <p class="eyebrow">NOVA MESSENGER</p>
+      <h1 id="authTitle">Welcome back</h1>
+      <p class="auth-subtitle" id="authSubtitle">Sign in to continue your conversations.</p>
       <form id="authForm">
-        <label id="authEmailLabel">Email address<input id="authEmail" type="email" placeholder="you@example.com" autocomplete="email"></label>
-        <label id="authPhoneLabel" hidden>Phone number<input id="authPhone" type="tel" placeholder="+923001234567" autocomplete="tel"></label>
-        <label id="authPasswordLabel">Password<input id="authPassword" type="password" placeholder="At least 8 characters" autocomplete="current-password"></label>
-        <label id="authOtpLabel" hidden>Verification code<input id="authOtp" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter the 6-digit code"></label>
+        <label>Username
+          <input id="authUsername" type="text" placeholder="your_username" autocomplete="username" minlength="3" maxlength="24" required>
+        </label>
+        <label id="displayNameLabel" hidden>Display name
+          <input id="displayName" type="text" placeholder="How people see you" autocomplete="nickname" maxlength="48">
+        </label>
+        <label>Password
+          <input id="authPassword" type="password" placeholder="At least 8 characters" autocomplete="current-password" minlength="8" required>
+        </label>
         <button id="authSubmit" class="auth-submit" type="submit">Sign in</button>
       </form>
       <button id="authToggle" class="auth-link" type="button">Create a new account</button>
-      <div class="auth-divider"><span>OR</span></div>
-      <button id="googleAuth" class="google-auth" type="button">Continue with Google</button>
-      <p id="authMessage" class="auth-message" role="status"></p>
-      <p class="auth-footnote">Email confirmation and SMS delivery depend on your Supabase provider settings.</p>
+      <p id="authMessage" class="auth-message" role="status" aria-live="polite"></p>
+      <p class="auth-footnote">Username sign-in is powered by Supabase Auth. Email confirmation must be disabled for the username-alias setup described in the project guide.</p>
     </div>
   </section>
+
   <div class="app-shell" hidden>
     <aside class="rail">
-      <div class="brand-mark">L<span>✦</span></div>
-      <button class="rail-btn active" title="Chats">▤</button>
-      <button class="rail-btn" title="Contacts" id="contactsBtn">♙</button>
-      <button class="rail-btn" title="Calls" id="callsBtn">◖</button>
-      <div class="rail-bottom"><button class="avatar tiny" title="Your profile">H</button></div>
+      <div class="brand-mark">N<span>✦</span></div>
+      <button class="rail-btn active" type="button" title="Chats" aria-label="Chats">▤</button>
+      <button class="rail-btn" type="button" title="Contacts" id="contactsBtn" aria-label="Contacts">♙</button>
+      <button class="rail-btn" type="button" title="Calls" id="callsBtn" aria-label="Calls">◖</button>
+      <div class="rail-bottom"><button class="avatar tiny" id="userAvatar" type="button" title="Your profile">N</button></div>
     </aside>
 
     <aside class="sidebar">
       <header class="sidebar-head">
         <div><div class="eyebrow">YOUR SPACE</div><h1>Messages<span class="live-dot"></span></h1></div>
-        <button class="icon-btn" id="newChatBtn" title="New chat">＋</button>
+        <button class="icon-btn" id="newChatBtn" type="button" title="New chat" aria-label="New chat">＋</button>
       </header>
       <label class="search"><span>⌕</span><input id="searchInput" placeholder="Search conversations" autocomplete="off"></label>
-      <div class="filter-row"><button class="filter active" data-filter="all">All <b>4</b></button><button class="filter" data-filter="unread">Unread</button><button class="filter" data-filter="groups">Groups</button></div>
       <div class="section-label">RECENT CONVERSATIONS</div>
       <div id="chatList" class="chat-list"></div>
-      <div class="sidebar-footer"><span class="status-pip"></span> All systems ready <span class="demo-tag">DEMO</span></div>
+      <div class="sidebar-footer"><span class="status-pip"></span><span id="sidebarStatus">Connecting…</span><span id="userIdentity" class="user-identity"></span><button id="signOutBtn" class="auth-signout" type="button">Sign out</button></div>
     </aside>
 
     <main class="conversation">
       <header class="chat-header">
         <div class="person">
-          <div class="avatar" id="headerAvatar">A</div>
-          <div><strong id="headerName">Ayesha Khan</strong><div class="presence" id="headerPresence"><i></i> Online</div></div>
+          <div class="avatar" id="headerAvatar">N</div>
+          <div><strong id="headerName">Your conversations</strong><div class="presence" id="headerPresence">Private messaging</div></div>
         </div>
-        <div class="header-actions"><button class="icon-btn" title="Search in chat" id="chatSearchBtn">⌕</button><button class="icon-btn" title="Voice call" id="voiceBtn">◖</button><button class="icon-btn" title="Video call" id="videoBtn">▣</button><button class="icon-btn" title="More options" id="moreBtn">···</button></div>
+        <div class="header-actions"><button class="icon-btn" type="button" title="Search in chat" id="chatSearchBtn">⌕</button><button class="icon-btn" type="button" title="Voice call" id="voiceBtn">◖</button><button class="icon-btn" type="button" title="Video call" id="videoBtn">▣</button><button class="icon-btn" type="button" title="More options" id="moreBtn">···</button></div>
       </header>
-      <div class="encryption-note">✦ &nbsp; Your conversations belong to you. This preview stores demo messages in this browser.</div>
-      <section class="messages" id="messages"><div class="day-divider"><span>TODAY</span></div></section>
+      <div class="encryption-note">✦ &nbsp; Private conversations are protected by Supabase Row Level Security.</div>
+      <section class="messages" id="messages" aria-live="polite"><div class="day-divider"><span>MESSAGES</span></div></section>
       <div class="typing" id="typing"></div>
       <form class="composer" id="messageForm">
         <button type="button" class="icon-btn attach" id="attachBtn" title="Attach a file">＋</button>
-        <input type="file" id="fileInput" hidden>
-        <input id="messageInput" placeholder="Write a message..." autocomplete="off">
+        <input id="messageInput" placeholder="Write a message..." autocomplete="off" maxlength="10000" aria-label="Message">
         <button type="button" class="icon-btn emoji" id="emojiBtn" title="Add a smile">☺</button>
-        <button class="send-btn" type="submit" aria-label="Send message">➤</button>
+        <button id="sendButton" class="send-btn" type="submit" aria-label="Send message">➤</button>
       </form>
-      <div class="composer-hint">Enter to send <span>•</span> LetsChat preview</div>
+      <div class="composer-hint">Enter to send <span>•</span> NOVA Messenger</div>
     </main>
 
     <aside class="details">
       <div class="detail-top"><span class="eyebrow">THE EXPERIENCE</span><span class="live-pill"><i></i> LIVE SCENE</span></div>
       <div class="scene-wrap">
-        <iframe title="LetsChat 3D scene" src="https://my.spline.design/nova3dmessengerexperience-OQOnmXSflBpL6FdxOH234D0y/" loading="lazy" allow="autoplay; fullscreen"></iframe>
+        <iframe title="NOVA 3D messenger scene" src="https://my.spline.design/nova3dmessengerexperience-OQOnmXSflBpL6FdxOH234D0y/" loading="lazy" allow="autoplay; fullscreen"></iframe>
         <div class="scene-caption"><span>01 / DIGITAL CONNECTION</span><b>Signals in motion.</b></div>
       </div>
       <div class="profile-card">
         <div class="profile-cover"></div><div class="profile-content">
-          <div class="avatar profile-avatar" id="detailAvatar">A</div>
-          <h2 id="detailName">Ayesha Khan</h2><p id="detailStatus">Online · available</p>
-          <div class="profile-actions"><button id="profileMessageBtn">Message</button><button id="profileCallBtn">Call</button></div>
+          <div class="avatar profile-avatar" id="detailAvatar">N</div>
+          <h2 id="detailName">NOVA</h2><p id="detailStatus">Your space</p>
+          <div class="profile-actions"><button id="profileMessageBtn" type="button">Message</button><button id="profileCallBtn" type="button">Call</button></div>
         </div>
       </div>
-      <div class="detail-section"><div class="section-label">ABOUT THIS CHAT</div><p>Good conversations make distance disappear.</p><div class="detail-stat"><span>Shared media</span><b>—</b></div><div class="detail-stat"><span>Starred messages</span><b>—</b></div></div>
-      <div class="privacy-note">✧ <span><b>Private by design</b><br>Backend security and encrypted transport must be configured before real users join.</span></div>
+      <div class="detail-section"><div class="section-label">ABOUT THIS CHAT</div><p>Good conversations make distance disappear.</p><div class="detail-stat"><span>Messages</span><b>Live</b></div><div class="detail-stat"><span>Membership</span><b>Private</b></div></div>
+      <div class="privacy-note">✧ <span><b>Private by design</b><br>Conversation access is controlled by database membership policies. This is not end-to-end encryption.</span></div>
     </aside>
   </div>
-  <div class="toast" id="toast" role="status"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <script src="app.js"></script>
