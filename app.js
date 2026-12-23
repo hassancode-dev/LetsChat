@@ -282,12 +282,11 @@ function bindEvents() {
         if (!data.session) {
           authNotice("Account request received. Ask the project owner to disable email confirmations for username-only sign-up, then sign in.");
         } else {
-          await showSignedIn(data.user);
+          authNotice("Account created. Loading your NOVA space…");
         }
       } else {
-        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        await showSignedIn(data.user);
       }
     } catch (error) {
       authNotice(error.message || "Authentication failed.", true);
@@ -311,8 +310,9 @@ async function init() {
   const { data: { session } } = await supabaseClient.auth.getSession();
   if (session) await showSignedIn(session.user);
   supabaseClient.auth.onAuthStateChange((_event, session) => {
-    if (session) showSignedIn(session.user);
-    else {
+    if (session) {
+      setTimeout(() => showSignedIn(session.user).catch(error => toast(error.message)), 0);
+    } else {
       currentUser = null;
       currentProfile = null;
       chats = [];
