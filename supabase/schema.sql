@@ -91,22 +91,22 @@ declare
   make_group boolean;
 begin
   if auth.uid() is null then raise exception 'Authentication required'; end if;
-  select coalesce(array_agg(distinct x), array[]::uuid[]) into unique_members
-  from unnest(coalesce(member_ids, array[]::uuid[]) || array[auth.uid()]) as x;
+  select coalesce(array_agg(distinct input.member_id), array[]::uuid[]) into unique_members
+  from unnest(coalesce(member_ids, array[]::uuid[]) || array[auth.uid()]) as input(member_id);
   member_count := cardinality(unique_members);
   if member_count < 2 then raise exception 'Choose at least one other member'; end if;
   if member_count > 100 then raise exception 'A group can contain at most 100 members'; end if;
   if exists (
-    select 1 from unnest(unique_members) as x
-    where not exists (select 1 from public.profiles p where p.id = x)
+    select 1 from unnest(unique_members) as input(member_id)
+    where not exists (select 1 from public.profiles p where p.id = input.member_id)
   ) then raise exception 'One or more members do not exist'; end if;
   make_group := member_count > 2 or nullif(trim(group_title), '') is not null;
   insert into public.conversations(is_group, title, created_by)
   values (make_group, case when make_group then nullif(trim(group_title), '') else null end, auth.uid())
   returning id into new_id;
   insert into public.conversation_members(conversation_id, user_id, role)
-  select new_id, x, case when x = auth.uid() then 'owner' else 'member' end
-  from unnest(unique_members) as x;
+  select new_id, input.member_id, case when input.member_id = auth.uid() then 'owner' else 'member' end
+  from unnest(unique_members) as input(member_id);
   return new_id;
 end;
 $$;
