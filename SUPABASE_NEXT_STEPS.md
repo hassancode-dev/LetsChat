@@ -1,15 +1,31 @@
-# Backend connection plan (next phase)
+# NOVA messenger — next development phases
 
-The current project intentionally contains no fake authentication or pretend realtime service.
+The app now uses Supabase for account authentication, profile records, conversation membership, message storage and realtime message updates. The UI is still a staged release and needs the following work before public launch.
 
-Before enabling real users:
-1. Create a Supabase project.
-2. Create `profiles`, `conversations`, `conversation_members`, and `messages` tables.
-3. Add Row Level Security to every table. A user must only read conversations they belong to and only send messages as themselves.
-4. Add Supabase Auth (email/password or magic link).
-5. Subscribe to new messages and presence using Supabase Realtime.
-6. Configure private Storage buckets and policies for attachments.
-7. Add moderation, rate limits, reporting/blocking, account deletion, and backups.
-8. Test access rules with at least two separate user accounts before public launch.
+## Required before testing
 
-Never expose the Supabase service-role key in client-side code. Only the public anon/publishable key belongs in a browser app, and it is safe only when RLS is correctly configured.
+1. Run the complete `supabase/schema.sql` migration in the Supabase SQL Editor.
+2. Enable Supabase Email auth and disable email confirmations for the current username-alias approach.
+3. Set the production Site URL and allowed redirect URLs.
+4. Test with two independent accounts and verify that neither can access conversations where they are not a member.
+5. Confirm Realtime events arrive for both participants.
+
+## Important auth limitation
+
+Usernames are mapped to non-deliverable Supabase Auth aliases at `accounts.letschat.app`. This avoids a separate backend service and third-party OAuth/SMS providers, but standard password-reset emails cannot work. Add a verified recovery method before public launch.
+
+## Product work still needed
+
+- Group creation and member management UI
+- Private Storage bucket and upload policies
+- Message editing/deletion controls
+- Blocking, reporting and abuse prevention
+- Presence and typing indicators
+- Password recovery and account deletion
+- Owner/admin role provisioning, secure admin dashboard and audit log
+- Voice/video calling
+- End-to-end encryption, if the product later adopts a properly designed and reviewed E2EE protocol
+
+## Security
+
+Never expose the Supabase service-role key. Keep authorization in RLS and trusted Supabase functions. Admin review must be disclosed, scoped and audited; do not build hidden impersonation or silent private-chat surveillance. The current app does not claim end-to-end encryption.
