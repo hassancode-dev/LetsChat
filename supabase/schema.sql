@@ -23,10 +23,11 @@ alter table public.profiles alter column phone drop not null;
 update public.profiles set username='user_' || substr(replace(id::text,'-',''),1,12) where username is null or username='';
 -- Existing profiles get a sequential internal-facing UID; admin is deliberately excluded below.
 do $$
-declare r record;
+declare r record; next_uid bigint;
 begin
   for r in select id from public.profiles where public_uid is null order by created_at, id loop
-    update public.profiles set public_uid = lpad(nextval('public.user_uid_seq')::text, 3, '0') where id = r.id;
+    next_uid := nextval('public.user_uid_seq');
+    update public.profiles set public_uid = lpad(next_uid::text, greatest(3,length(next_uid::text)), '0') where id = r.id;
   end loop;
 end $$;
 
@@ -78,6 +79,8 @@ create table if not exists public.admin_access_audit (
 create index if not exists messages_conversation_created_idx on public.messages(conversation_id, created_at desc);
 create index if not exists conversation_members_user_idx on public.conversation_members(user_id, conversation_id);
 create index if not exists profiles_username_idx on public.profiles(lower(username));
+create unique index if not exists profiles_username_unique_idx on public.profiles(lower(username)) where username is not null;
+create unique index if not exists profiles_public_uid_unique_idx on public.profiles(public_uid) where public_uid is not null;
 
 create or replace function public.is_admin()
 returns boolean language sql stable security definer set search_path=public
@@ -90,12 +93,13 @@ as $$ select exists(select 1 from public.conversation_members where conversation
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path=public
 as $$
-declare uname text;
+declare uname text; next_uid bigint;
 begin
   uname := lower(coalesce(new.raw_user_meta_data->>'username',''));
   if uname !~ '^[a-z0-9_]{3,24}
+  next_uid := nextval('public.user_uid_seq');
   insert into public.profiles(id,username,display_name,public_uid)
-  values(new.id,uname,coalesce(new.raw_user_meta_data->>'name',uname),lpad(nextval('public.user_uid_seq')::text,3,'0'))
+  values(new.id,uname,coalesce(new.raw_user_meta_data->>'name',uname),lpad(next_uid::text,greatest(3,length(next_uid::text)),'0'))
   on conflict(id) do update set username=excluded.username;
   return new;
 end $$;
@@ -159,7 +163,7 @@ returns uuid language plpgsql security definer set search_path=public
 as $$
 declare new_report uuid; conv_id uuid;
 begin
-  select conversation_id into conv_id from public.messages where id=target_message_id;
+  select conversation_id into conv_id from public.messages where id=target_message_id and sender_id <> auth.uid();
   if conv_id is null or not public.is_conversation_member(conv_id) then raise exception 'Message not found'; end if;
   insert into public.message_reports(message_id,reporter_id,reason)
   values(target_message_id,auth.uid(),trim(report_reason))
