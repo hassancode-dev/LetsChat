@@ -1,40 +1,27 @@
 # LetsChat
 
-A responsive, dark-themed messaging UI starter with a Spline 3D scene. It uses plain HTML, CSS and JavaScript — no Node.js, build step or package installation required.
+LetsChat is a lightweight, responsive messaging app built with plain HTML, CSS and JavaScript, using Supabase for authentication, database access and realtime message updates. No Node.js build step is required.
 
-## Run it
-1. Extract `LetsChat.zip`.
-2. Open the `LetsChat` folder.
-3. Open `index.html` in a modern browser.
+## Run / deploy
+Open `index.html` through a static web server, or deploy the repository root to Vercel, Netlify or GitHub Pages. No build command is needed; the output directory is the repository root.
 
-For the best experience, use a local static web server or deploy the folder to Netlify/Vercel/GitHub Pages. No build command is needed; the publish/output directory is the project root.
+## Features in this build
+- Username/password registration and sign-in through Supabase Auth
+- Private one-to-one conversations started by username
+- Supabase-backed message history and realtime incoming messages
+- Private sequential UIDs for normal accounts
+- Admin role gate and moderation dashboard for explicitly reported messages
+- Audit records for admin report review
+- Responsive dark interface
 
-## Included
-- Responsive desktop and mobile chat layout
-- Search, All / Unread / Groups filters
-- Demo conversations and message composer
-- Demo chats and messages saved in this browser with localStorage
-- File selection UI (not uploaded)
-- Embedded NOVA Spline 3D scene
+## Required Supabase setup
+1. Configure Email Auth and disable email confirmation because usernames are mapped to internal, non-deliverable login addresses.
+2. Run `supabase/schema.sql` in the Supabase SQL Editor.
+3. Follow `SUPABASE_SETUP.md` to create the `admin` account and assign its admin role before normal users register.
+4. Keep the service-role key out of browser files. Only the publishable key belongs in `config.js`.
 
-## Important: current limitations
-This ZIP is a **front-end demo/starter**, not a production messaging service. Messages are stored only in the current browser. There is no real account creation, server-side database, cross-device sync, real-time messaging, group membership, media upload, voice/video calling, or end-to-end encryption yet. The call and account buttons show a notice rather than pretending those systems are connected.
+## Privacy and security
+Conversation reads and message sends are protected by Row Level Security. Admin moderation is limited to user-reported messages, and report access is audited. This build does not offer unrestricted admin access to private chats. It is not end-to-end encrypted.
 
-## What is required for a real messenger
-Connect a backend such as Supabase and configure:
-- Authentication and user profiles
-- Conversations, members and message tables
-- Row Level Security policies
-- Realtime message subscriptions and presence
-- Private file storage and upload rules
-- Server-side authorization and abuse controls
-
-Do not put service-role keys or private secrets in browser JavaScript. A production deployment should use HTTPS and carefully tested database security policies.
-
-## Deploy
-Upload the extracted files to a new GitHub repository, then import that repository into Vercel or Netlify. Set the project to a static site with no build command and `.` as the output/publish directory.
-
-## 3D scene
-The scene is embedded from Spline:
-https://my.spline.design/nova3dmessengerexperience-OQOnmXSflBpL6FdxOH234D0y/
-The embedded scene requires an internet connection and may be subject to Spline's availability and publishing settings.
+## Not implemented yet
+Group chats, file/media uploads, voice/video calls, typing indicators, read receipts, account recovery, and end-to-end encryption.
