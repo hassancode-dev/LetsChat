@@ -1,96 +1,54 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080d14">
-  <title>LetsChat — Talk without limits</title>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d14"><title>LetsChat — Talk without limits</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <section id="authGate" class="auth-gate">
     <div class="auth-card">
-      <div class="auth-brand">L<span>✦</span></div>
-      <p class="eyebrow">A NEW WAY TO CONNECT</p>
-      <h1 id="authTitle">Welcome to LetsChat</h1>
-      <p class="auth-subtitle">Sign in or create your account to continue.</p>
-      <div class="auth-tabs"><button type="button" class="active" data-auth-mode="email">Email</button><button type="button" data-auth-mode="phone">Phone</button></div>
+      <div class="auth-brand">L<span>✦</span></div><p class="eyebrow">A NEW WAY TO CONNECT</p>
+      <h1 id="authTitle" data-mode="signin">Welcome to LetsChat</h1>
+      <p id="authSubtitle" class="auth-subtitle">Sign in with your username and password.</p>
       <form id="authForm">
-        <label id="authEmailLabel">Email address<input id="authEmail" type="email" placeholder="you@example.com" autocomplete="email"></label>
-        <label id="authPhoneLabel" hidden>Phone number<input id="authPhone" type="tel" placeholder="+923001234567" autocomplete="tel"></label>
-        <label id="authPasswordLabel">Password<input id="authPassword" type="password" placeholder="At least 8 characters" autocomplete="current-password"></label>
-        <label id="authOtpLabel" hidden>Verification code<input id="authOtp" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter the 6-digit code"></label>
+        <label>Username<input id="authUsername" type="text" placeholder="your_username" autocomplete="username" maxlength="24" required></label>
+        <label>Password<input id="authPassword" type="password" placeholder="At least 8 characters" autocomplete="current-password" minlength="8" required></label>
         <button id="authSubmit" class="auth-submit" type="submit">Sign in</button>
       </form>
       <button id="authToggle" class="auth-link" type="button">Create a new account</button>
-      <div class="auth-divider"><span>OR</span></div>
-      <button id="googleAuth" class="google-auth" type="button">Continue with Google</button>
       <p id="authMessage" class="auth-message" role="status"></p>
-      <p class="auth-footnote">Email confirmation and SMS delivery depend on your Supabase provider settings.</p>
+      <p class="auth-footnote">Your username is public. Your internal UID is private and never shown to other users.</p>
     </div>
   </section>
-  <div class="app-shell" hidden>
+  <div id="appShell" class="app-shell" hidden>
     <aside class="rail">
       <div class="brand-mark">L<span>✦</span></div>
       <button class="rail-btn active" title="Chats">▤</button>
       <button class="rail-btn" title="Contacts" id="contactsBtn">♙</button>
       <button class="rail-btn" title="Calls" id="callsBtn">◖</button>
-      <div class="rail-bottom"><button class="avatar tiny" title="Your profile">H</button></div>
+      <button class="rail-btn admin-nav" id="adminNav" hidden title="Admin dashboard">⚙</button>
+      <div class="rail-bottom"><button class="avatar tiny" id="profileMenuBtn" title="Your profile">H</button></div>
     </aside>
-
     <aside class="sidebar">
-      <header class="sidebar-head">
-        <div><div class="eyebrow">YOUR SPACE</div><h1>Messages<span class="live-dot"></span></h1></div>
-        <button class="icon-btn" id="newChatBtn" title="New chat">＋</button>
-      </header>
+      <header class="sidebar-head"><div><div class="eyebrow">YOUR SPACE</div><h1>Messages<span class="live-dot"></span></h1></div><button class="icon-btn" id="newChatBtn" title="New chat">＋</button></header>
       <label class="search"><span>⌕</span><input id="searchInput" placeholder="Search conversations" autocomplete="off"></label>
-      <div class="filter-row"><button class="filter active" data-filter="all">All <b>4</b></button><button class="filter" data-filter="unread">Unread</button><button class="filter" data-filter="groups">Groups</button></div>
-      <div class="section-label">RECENT CONVERSATIONS</div>
-      <div id="chatList" class="chat-list"></div>
-      <div class="sidebar-footer"><span class="status-pip"></span> All systems ready <span class="demo-tag">DEMO</span></div>
+      <div class="section-label">RECENT CONVERSATIONS</div><div id="chatList" class="chat-list"></div>
+      <div class="sidebar-footer"><span class="status-pip"></span><span id="welcomeName">Signed in</span><span class="demo-tag">LIVE</span></div>
+      <div class="account-mini"><b id="myUsername">@username</b><small id="myUid">Private UID</small><button id="signOutBtn">Sign out</button></div>
     </aside>
-
     <main class="conversation">
-      <header class="chat-header">
-        <div class="person">
-          <div class="avatar" id="headerAvatar">A</div>
-          <div><strong id="headerName">Ayesha Khan</strong><div class="presence" id="headerPresence"><i></i> Online</div></div>
-        </div>
-        <div class="header-actions"><button class="icon-btn" title="Search in chat" id="chatSearchBtn">⌕</button><button class="icon-btn" title="Voice call" id="voiceBtn">◖</button><button class="icon-btn" title="Video call" id="videoBtn">▣</button><button class="icon-btn" title="More options" id="moreBtn">···</button></div>
-      </header>
-      <div class="encryption-note">✦ &nbsp; Your conversations belong to you. This preview stores demo messages in this browser.</div>
-      <section class="messages" id="messages"><div class="day-divider"><span>TODAY</span></div></section>
-      <div class="typing" id="typing"></div>
-      <form class="composer" id="messageForm">
-        <button type="button" class="icon-btn attach" id="attachBtn" title="Attach a file">＋</button>
-        <input type="file" id="fileInput" hidden>
-        <input id="messageInput" placeholder="Write a message..." autocomplete="off">
-        <button type="button" class="icon-btn emoji" id="emojiBtn" title="Add a smile">☺</button>
-        <button class="send-btn" type="submit" aria-label="Send message">➤</button>
-      </form>
-      <div class="composer-hint">Enter to send <span>•</span> LetsChat preview</div>
+      <header class="chat-header"><button class="icon-btn mobile-back" id="backToChats" title="Back">‹</button><div class="person"><div class="avatar" id="headerAvatar">L</div><div><strong id="headerName">Your conversations</strong><div class="presence" id="headerPresence">Start a private chat</div></div></div><div class="header-actions"><button class="icon-btn" id="attachBtn" title="Attach">＋</button></div></header>
+      <div class="encryption-note">✦ &nbsp; Private conversations are restricted to their members by Supabase database policies.</div>
+      <section class="messages" id="messages"><div class="day-divider"><span>WELCOME</span></div></section>
+      <form class="composer" id="messageForm"><button type="button" class="icon-btn emoji" id="emojiBtn" title="Emoji">☺</button><input id="messageInput" placeholder="Write a message..." autocomplete="off" disabled><button id="sendMessageBtn" class="send-btn" type="submit" aria-label="Send message" disabled>➤</button></form>
+      <div class="composer-hint">Enter to send <span>•</span> LetsChat</div>
     </main>
-
-    <aside class="details">
-      <div class="detail-top"><span class="eyebrow">THE EXPERIENCE</span><span class="live-pill"><i></i> LIVE SCENE</span></div>
-      <div class="scene-wrap">
-        <iframe title="LetsChat 3D scene" src="https://my.spline.design/nova3dmessengerexperience-OQOnmXSflBpL6FdxOH234D0y/" loading="lazy" allow="autoplay; fullscreen"></iframe>
-        <div class="scene-caption"><span>01 / DIGITAL CONNECTION</span><b>Signals in motion.</b></div>
-      </div>
-      <div class="profile-card">
-        <div class="profile-cover"></div><div class="profile-content">
-          <div class="avatar profile-avatar" id="detailAvatar">A</div>
-          <h2 id="detailName">Ayesha Khan</h2><p id="detailStatus">Online · available</p>
-          <div class="profile-actions"><button id="profileMessageBtn">Message</button><button id="profileCallBtn">Call</button></div>
-        </div>
-      </div>
-      <div class="detail-section"><div class="section-label">ABOUT THIS CHAT</div><p>Good conversations make distance disappear.</p><div class="detail-stat"><span>Shared media</span><b>—</b></div><div class="detail-stat"><span>Starred messages</span><b>—</b></div></div>
-      <div class="privacy-note">✧ <span><b>Private by design</b><br>Backend security and encrypted transport must be configured before real users join.</span></div>
-    </aside>
+    <aside class="details"><div class="detail-top"><span class="eyebrow">LETSCHAT</span><span class="live-pill"><i></i> CONNECTED</span></div><div class="profile-card"><div class="profile-cover"></div><div class="profile-content"><div class="avatar profile-avatar">L</div><h2 id="welcomeName">LetsChat</h2><p>Private messaging</p></div></div><div class="privacy-note">✧ <span><b>Your account</b><br><span id="myUsername">@username</span><br><span id="myUid">Private UID</span></span></div></aside>
   </div>
+  <section id="adminPanel" class="admin-panel" hidden>
+    <div class="admin-shell"><header><div><p class="eyebrow">LETSCHAT TRUST & SAFETY</p><h1>Admin dashboard</h1><p class="admin-subtitle">Only user-reported messages are available for review. Every report access is audited.</p></div><button id="closeAdmin" class="icon-btn">✕</button></header><div class="admin-warning">Moderation access is limited to reported messages. This dashboard is not a private-chat surveillance tool.</div><h2>Open reports</h2><div id="adminReports" class="admin-reports">Loading reports…</div></div>
+  </section>
   <div class="toast" id="toast" role="status"></div>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js"></script>
-  <script src="app.js"></script>
-</body>
-</html>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script>
+</body></html>
