@@ -96,7 +96,8 @@ as $$
 declare uname text; next_uid bigint;
 begin
   uname := lower(coalesce(new.raw_user_meta_data->>'username',''));
-  if uname !~ '^[a-z0-9_]{3,24}
+  if uname !~ '^[a-z0-9_]{3,24}$' then uname := 'user_' || substr(replace(new.id::text,'-',''),1,12); end if;
+  if uname='admin' and new.email <> 'admin@login.letschat.invalid' then raise exception 'This username is reserved'; end if;
   next_uid := nextval('public.user_uid_seq');
   insert into public.profiles(id,username,display_name,public_uid)
   values(new.id,uname,coalesce(new.raw_user_meta_data->>'name',uname),lpad(next_uid::text,greatest(3,length(next_uid::text)),'0'))
@@ -142,7 +143,7 @@ create or replace function public.list_my_chats()
 returns table(conversation_id uuid, other_username text, other_display_name text,
               last_message text, last_message_at timestamptz)
 language sql stable security definer set search_path=public
-as $
+as $$
   select c.id, coalesce(p.username,'unknown'), coalesce(p.display_name,p.username,'Unknown'),
          lm.body, lm.created_at
   from public.conversations c
@@ -156,7 +157,7 @@ as $
   ) lm on true
   where c.is_group=false
   order by coalesce(lm.created_at,c.created_at) desc;
-$;
+$$;
 
 create or replace function public.report_message(target_message_id uuid, report_reason text)
 returns uuid language plpgsql security definer set search_path=public
