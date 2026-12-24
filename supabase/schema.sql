@@ -236,20 +236,20 @@ grant execute on function public.admin_get_reports() to authenticated;
 grant execute on function public.admin_set_report_status(uuid,text) to authenticated;
 
 -- ADMIN BOOTSTRAP (after creating the account in Supabase Dashboard):
--- Create an Auth user with email admin@letschat.invalid and your own strong password.
+-- Create an Auth user with email admin@login.letschat.invalid and your own strong password.
 -- Then run the following statement. It gives the admin no public UID and sets private tag 'nun'.
 -- update public.profiles set username='admin',display_name='Hassan',public_uid=null,internal_tag='nun'
--- where id=(select id from auth.users where email='admin@letschat.invalid');
+-- where id=(select id from auth.users where email='admin@login.letschat.invalid');
 -- select setval('public.user_uid_seq', greatest(coalesce(max(public_uid::bigint),0),0)+1, false) from public.profiles where public_uid ~ '^[0-9]+
 -- insert into public.user_roles(user_id,role)
--- select id,'admin' from auth.users where email='admin@letschat.invalid'
+-- select id,'admin' from auth.users where email='admin@login.letschat.invalid'
 -- on conflict(user_id) do update set role='admin';
 
 -- Realtime subscriptions
 do $$ begin alter publication supabase_realtime add table public.messages;
 exception when duplicate_object then null; when undefined_object then null; end $$;
  then uname := 'user_' || substr(replace(new.id::text,'-',''),1,12); end if;
-  if uname='admin' and new.email <> 'admin@letschat.invalid' then raise exception 'This username is reserved'; end if;
+  if uname='admin' and new.email <> 'admin@login.letschat.invalid' then raise exception 'This username is reserved'; end if;
   insert into public.profiles(id,username,display_name,public_uid)
   values(new.id,uname,coalesce(new.raw_user_meta_data->>'name',uname),lpad(nextval('public.user_uid_seq')::text,3,'0'))
   on conflict(id) do update set username=excluded.username;
@@ -371,12 +371,12 @@ grant execute on function public.admin_get_reports() to authenticated;
 grant execute on function public.admin_set_report_status(uuid,text) to authenticated;
 
 -- ADMIN BOOTSTRAP (after creating the account in Supabase Dashboard):
--- Create an Auth user with email admin@letschat.invalid and your own strong password.
+-- Create an Auth user with email admin@login.letschat.invalid and your own strong password.
 -- Then run the following statement. It gives the admin no public UID and sets private tag 'nun'.
 -- update public.profiles set username='admin',display_name='Hassan',public_uid=null,internal_tag='nun'
--- where id=(select id from auth.users where email='admin@letschat.invalid');
+-- where id=(select id from auth.users where email='admin@login.letschat.invalid');
 -- insert into public.user_roles(user_id,role)
--- select id,'admin' from auth.users where email='admin@letschat.invalid'
+-- select id,'admin' from auth.users where email='admin@login.letschat.invalid'
 -- on conflict(user_id) do update set role='admin';
 
 -- Realtime subscriptions
@@ -384,14 +384,14 @@ do $$ begin alter publication supabase_realtime add table public.messages;
 exception when duplicate_object then null; when undefined_object then null; end $$;
 ;
 -- insert into public.user_roles(user_id,role)
--- select id,'admin' from auth.users where email='admin@letschat.invalid'
+-- select id,'admin' from auth.users where email='admin@login.letschat.invalid'
 -- on conflict(user_id) do update set role='admin';
 
 -- Realtime subscriptions
 do $$ begin alter publication supabase_realtime add table public.messages;
 exception when duplicate_object then null; when undefined_object then null; end $$;
  then uname := 'user_' || substr(replace(new.id::text,'-',''),1,12); end if;
-  if uname='admin' and new.email <> 'admin@letschat.invalid' then raise exception 'This username is reserved'; end if;
+  if uname='admin' and new.email <> 'admin@login.letschat.invalid' then raise exception 'This username is reserved'; end if;
   insert into public.profiles(id,username,display_name,public_uid)
   values(new.id,uname,coalesce(new.raw_user_meta_data->>'name',uname),lpad(nextval('public.user_uid_seq')::text,3,'0'))
   on conflict(id) do update set username=excluded.username;
@@ -513,12 +513,12 @@ grant execute on function public.admin_get_reports() to authenticated;
 grant execute on function public.admin_set_report_status(uuid,text) to authenticated;
 
 -- ADMIN BOOTSTRAP (after creating the account in Supabase Dashboard):
--- Create an Auth user with email admin@letschat.invalid and your own strong password.
+-- Create an Auth user with email admin@login.letschat.invalid and your own strong password.
 -- Then run the following statement. It gives the admin no public UID and sets private tag 'nun'.
 -- update public.profiles set username='admin',display_name='Hassan',public_uid=null,internal_tag='nun'
--- where id=(select id from auth.users where email='admin@letschat.invalid');
+-- where id=(select id from auth.users where email='admin@login.letschat.invalid');
 -- insert into public.user_roles(user_id,role)
--- select id,'admin' from auth.users where email='admin@letschat.invalid'
+-- select id,'admin' from auth.users where email='admin@login.letschat.invalid'
 -- on conflict(user_id) do update set role='admin';
 
 -- Realtime subscriptions
