@@ -63,6 +63,8 @@ async function enterApp(user) {
   $("welcomeName").textContent = currentProfile.display_name || currentProfile.username;
   $("myUsername").textContent = "@" + currentProfile.username;
   $("myUid").textContent = currentProfile.public_uid ? "Private UID · " + currentProfile.public_uid : "Admin account · private ID";
+  if ($("profileName")) $("profileName").textContent = currentProfile.display_name || currentProfile.username;
+  if ($("profileUsername")) $("profileUsername").textContent = "@" + currentProfile.username;
   $("adminNav").hidden = !(roleResult.data && ["admin","moderator"].includes(roleResult.data.role));
   $("signOutBtn").onclick = async () => { await supabaseClient.auth.signOut(); };
   await loadChats();
