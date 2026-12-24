@@ -12,7 +12,7 @@ function authNotice(message, error) {
 }
 function usernameEmail(username) { return username.trim().toLowerCase() + "@login.letschat.invalid"; }
 function showAuth() { $("authGate").hidden = false; $("appShell").hidden = true; $("adminPanel").hidden = true; }
-function showApp() { $("authGate").hidden = true; $("appShell").hidden = false; }
+function showApp() { $("authGate").hidden = true; $("appShell").hidden = false; $("appShell").classList.remove("mobile-chat"); }
 function escapeText(value) { return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 
 $("authToggle").addEventListener("click", () => {
