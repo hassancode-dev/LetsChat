@@ -1,7 +1,7 @@
 const $ = (id) => document.getElementById(id);
 const supabaseClient = window.supabase?.createClient(window.LETSCHAT_SUPABASE?.url, window.LETSCHAT_SUPABASE?.publishableKey);
 let currentUser = null, currentProfile = null, currentRole = null, activeConversationId = null, chats = [], messageChannel = null;
-const isAdminRoute = () => window.location.pathname.replace(/\\/+$/, "") === "/admin";
+const isAdminRoute = () => window.location.pathname.replace(/\/+$/, "") === "/admin";
 function leaveAdminRoute() { if (isAdminRoute()) window.history.replaceState({}, "", "/"); }
 
 function toast(message) {
