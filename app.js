@@ -1,6 +1,8 @@
 const $ = (id) => document.getElementById(id);
 const supabaseClient = window.supabase?.createClient(window.LETSCHAT_SUPABASE?.url, window.LETSCHAT_SUPABASE?.publishableKey);
-let currentUser = null, currentProfile = null, activeConversationId = null, chats = [], messageChannel = null;
+let currentUser = null, currentProfile = null, currentRole = null, activeConversationId = null, chats = [], messageChannel = null;
+const isAdminRoute = () => window.location.pathname.replace(/\\/+$/, "") === "/admin";
+function leaveAdminRoute() { if (isAdminRoute()) window.history.replaceState({}, "", "/"); }
 
 function toast(message) {
   const el = $("toast"); el.textContent = message; el.classList.add("show");
@@ -12,7 +14,7 @@ function authNotice(message, error) {
 }
 function usernameEmail(username) { return username.trim().toLowerCase() + "@login.letschat.invalid"; }
 function showAuth() { $("authGate").hidden = false; $("appShell").hidden = true; $("adminPanel").hidden = true; }
-function showApp() { $("authGate").hidden = true; $("appShell").hidden = false; $("appShell").classList.remove("mobile-chat"); }
+function showApp() { $("authGate").hidden = true; $("appShell").hidden = false; $("appShell").classList.remove("mobile-chat"); $("adminPanel").hidden = true; }
 function escapeText(value) { return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 
 $("authToggle").addEventListener("click", () => {
@@ -59,15 +61,20 @@ async function enterApp(user) {
   ]);
   if (profileResult.error) throw profileResult.error;
   currentProfile = profileResult.data;
+  currentRole = roleResult.data?.role || null;
   showApp();
   $("welcomeName").textContent = currentProfile.display_name || currentProfile.username;
   $("myUsername").textContent = "@" + currentProfile.username;
   $("myUid").textContent = currentProfile.public_uid ? "Private UID · " + currentProfile.public_uid : "Admin account · private ID";
   if ($("profileName")) $("profileName").textContent = currentProfile.display_name || currentProfile.username;
   if ($("profileUsername")) $("profileUsername").textContent = "@" + currentProfile.username;
-  $("adminNav").hidden = !(roleResult.data && ["admin","moderator"].includes(roleResult.data.role));
+  $("adminNav").hidden = currentRole !== "admin";
   $("signOutBtn").onclick = async () => { await supabaseClient.auth.signOut(); };
   await loadChats();
+  if (isAdminRoute()) {
+    if (currentRole === "admin") await openAdmin();
+    else { leaveAdminRoute(); toast("Admin access denied."); }
+  }
 }
 
 async function loadChats() {
@@ -156,6 +163,13 @@ $("searchInput").addEventListener("input", renderChatList);
 $("backToChats").onclick = () => $("appShell").classList.remove("mobile-chat");
 $("adminNav").onclick = openAdmin;
 async function openAdmin() {
+  if (!currentUser || currentRole !== "admin") {
+    $("adminPanel").hidden = true;
+    leaveAdminRoute();
+    toast("Admin access denied.");
+    return;
+  }
+  if (!isAdminRoute()) window.history.pushState({}, "", "/admin");
   $("adminPanel").hidden = false;
   const {data,error} = await supabaseClient.rpc("admin_get_reports");
   const list = $("adminReports"); list.innerHTML = "";
@@ -176,7 +190,11 @@ async function openAdmin() {
     card.append(h,body,reason,reporter,actions); list.appendChild(card);
   });
 }
-$("closeAdmin").onclick = () => $("adminPanel").hidden = true;
+$("closeAdmin").onclick = () => { $("adminPanel").hidden = true; leaveAdminRoute(); };
+window.addEventListener("popstate", () => {
+  if (isAdminRoute()) openAdmin();
+  else $("adminPanel").hidden = true;
+});
 $("profileMenuBtn").onclick = () => toast("Signed in as @" + currentProfile.username + (currentProfile.public_uid ? " · private UID " + currentProfile.public_uid : " · administrator"));
 $("emojiBtn").onclick = () => { $("messageInput").value += " 😊"; $("messageInput").focus(); };
 $("attachBtn").onclick = () => toast("Media uploads are not enabled in this build yet.");
@@ -189,6 +207,6 @@ $("contactsBtn").onclick = () => $("newChatBtn").click();
   if (session) { try { await enterApp(session.user); } catch(error) { authNotice(error.message,true); } }
   else showAuth();
   supabaseClient.auth.onAuthStateChange((_event, session) => {
-    if (!session) { currentUser=null; currentProfile=null; if(messageChannel)supabaseClient.removeChannel(messageChannel); showAuth(); }
+    if (!session) { currentUser=null; currentProfile=null; currentRole=null; if(messageChannel)supabaseClient.removeChannel(messageChannel); showAuth(); leaveAdminRoute(); }
   });
 })();
